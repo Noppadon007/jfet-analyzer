@@ -27,10 +27,10 @@
 | 7 | เขียน `docs/validation.md` อย่างน้อย 4 cases ตาม Lab Step 7 | `docs/validation.md` | ทำแล้ว 7/7 PASS; unit test 11/11 |
 | 8a | เขียน README + .gitignore | `README.md`, `.gitignore` | ทำแล้ว |
 | 8b | Commit บน branch `main` | — | ทำแล้ว SHA `7b22d2185ba0135075903ecdb0dabc7248bb08ba` |
-| 8c | Push ไป `origin` แล้วส่ง URL + SHA | `https://github.com/Noppadon007/jfet-analyzer.git` | **ยังไม่สำเร็จ** — user ยกเลิก credential request (`credential helper 'manager' told us to quit`) ต้อง login ใหม่แล้วรัน push อีกครั้ง |
+| 8c | Push ไป `origin` แล้วส่ง URL + SHA | `https://github.com/Noppadon007/jfet-analyzer.git` | **สำเร็จแล้ว** — login ด้วย GitHub CLI สำเร็จ, push `7c83e7a..795acf7`, remote `main = 795acf774de918bc4da832eed12ef4ff04f33e38` |
 | 9a | ทำหน้า GitHub Pages แบบสถิต (ไม่เพิ่มโมดูล Python) | `index.html`, `.nojekyll` | ทำแล้ว |
 | 9b | อัปเดต README ด้วยขั้นตอนเปิด Pages | `README.md` | ทำแล้ว |
-| 9c | เปิด Pages จาก `main` / root แล้วส่ง URL | `https://noppadon007.github.io/jfet-analyzer/` | รอ push สำเร็จ + ตั้งค่าใน Settings → Pages |
+| 9c | เปิด Pages จาก `main` / root แล้วส่ง URL | `https://noppadon007.github.io/jfet-analyzer/` | **ติด** — repo เป็น `PRIVATE` จึง `PUT /pages` ได้ 404 (Pages ต้อง public หรือ Pro); รอผู้ใช้ตัดสินใจ |
 | 9d | แก้ข้อ \"เว็บไม่มีช่องใส่ค่า\": เพิ่มฟอร์ม + Pyodide เรียกโมดูลเดิม + วาดกราฟ Canvas | `index.html` | ทำแล้ว |
 | 9e | ทดสอบหน้าเว็บผ่าน `python -m http.server 8765` | `index.html` | ทดสอบจริงใน browser: Pyodide โหลดสำเร็จ, ไม่มี console error, กดคำนวณได้ 11 จุด และ Q-point J4 ถูกต้อง |
 
