@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JFET Curve Analyzer — Lab 5</title>
 <style>
-:root{--navy:#103658;--teal:#07766e;--ink:#17344b;--muted:#486275;--line:#cedde7;--tint:#eaf6f2;--paper:#f3f7fa}
+:root{--navy:#103658;--teal:#07766e;--ink:#17344b;--muted:#486275;--line:#cedde7;--tint:#eaf6f2;--paper:#f3f7fa;--warn:#a65a2c}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans Thai",Tahoma,Arial,sans-serif}
 .hero{background:var(--navy);color:#fff;padding:34px 20px;border-bottom:5px solid #27ac9c}
 .hero .wrap{max-width:920px;margin:auto}.hero h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.8rem)}
@@ -18,6 +18,15 @@ th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{backgroun
 img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .badge{display:inline-block;background:var(--tint);color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
 ul{padding-left:22px}footer{color:var(--muted);font-size:.9rem;padding:0 20px 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{margin-top:14px;background:var(--teal);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{background:#9ab5b1;cursor:not-allowed}
+.msg{font-weight:700;margin:10px 0 0}.err{color:var(--warn)}.ok{color:var(--teal)}
+canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:14px}
+.scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.scroll table{margin:0}.scroll th{position:sticky;top:0}footer .wrap{padding-top:0}
 </style>
 </head>
 <body>
@@ -25,7 +34,7 @@ ul{padding-left:22px}footer{color:var(--muted);font-size:.9rem;padding:0 20px 30
 <div class="wrap">
 <h1>JFET Curve Analyzer</h1>
 <p>Lab 05 · N-channel JFET · Transfer Characteristic + DC Self-Bias · Python 3.12</p>
-<p>โปรเจกต์ที่คำนวณ <code>ID = IDSS(1 − VGS/VP)²</code> และหา Q-point จาก <code>VGS = −ID·RS</code> พร้อมตรวจเงื่อนไข <code>VDS ≥ VGS − VP</code></p>
+<p>คำนวณ <code>ID = IDSS(1 − VGS/VP)²</code> และหา Q-point จาก <code>VGS = −ID·RS</code> พร้อมตรวจ <code>VDS ≥ VGS − VP</code></p>
 <p><span class="badge">Unit test 11/11 PASS</span> <span class="badge">Validation 7/7 PASS</span></p>
 <p><a href="https://github.com/Noppadon007/jfet-analyzer" style="color:#aee2dd">ดู Source บน GitHub →</a></p>
 </div>
@@ -33,30 +42,66 @@ ul{padding-left:22px}footer{color:var(--muted);font-size:.9rem;padding:0 20px 30
 
 <main class="wrap">
 
-<section class="card">
-<h2>ผลลัพธ์: Transfer Curve</h2>
-<p>รันด้วย <code>IDSS = 8 mA</code>, <code>VP = −4 V</code>, <code>steps = 11</code> — แกนมีหน่วย <strong>mA</strong> และ <strong>V</strong> ครบ</p>
-<img src="outputs/transfer_curve.png" alt="กราฟ ID (mA) เทียบ VGS (V) ของ JFET">
+<section class="card" id="interactive">
+<h2>คำนวณบนเว็บ (ไม่ต้องติดตั้ง Python)</h2>
+<p id="engine-status" class="msg">กำลังโหลด Python engine…</p>
+<p style="font-size:.9rem;color:var(--muted)">หน้านี้ใช้ Pyodide รันโค้ดจริงจาก <code>jfet_analyzer/transfer_model.py</code> และ <code>jfet_analyzer/self_bias.py</code> ในเบราว์เซอร์ ต้องเปิดผ่าน HTTP (GitHub Pages หรือ <code>python -m http.server</code>) ไม่ใช่ double-click ไฟล์</p>
+
+<div class="grid">
+<div><label for="in-idss">IDSS (mA)</label><input id="in-idss" type="number" value="8" step="any"></div>
+<div><label for="in-vp">VP = VGS(off) (V)</label><input id="in-vp" type="number" value="-4" step="any"></div>
+<div><label for="in-steps">จำนวนจุด</label><input id="in-steps" type="number" value="11" min="2" max="501" step="1"></div>
+<div><label for="in-vgs-start">VGS เริ่ม (เว้นว่าง = VP)</label><input id="in-vgs-start" type="number" step="any" placeholder="-4"></div>
+<div><label for="in-vgs-stop">VGS สิ้นสุด (V)</label><input id="in-vgs-stop" type="number" value="0" step="any"></div>
+<div><label for="in-vdd">VDD (V)</label><input id="in-vdd" type="number" value="15" step="any"></div>
+<div><label for="in-rd">RD (kΩ)</label><input id="in-rd" type="number" value="2" step="any"></div>
+<div><label for="in-rs">RS (kΩ)</label><input id="in-rs" type="number" value="1" step="any"></div>
+</div>
+
+<button id="btn-curve" disabled>คำนวณ Transfer Curve</button>
+<button id="btn-bias" disabled>คำนวณ Self-Bias Q-Point</button>
+<p id="curve-msg" class="msg"></p>
+<p id="bias-msg" class="msg"></p>
+
+<div id="curve-output" style="display:none">
+<h3>ผล Transfer — ID (mA) vs VGS (V)</h3>
+<div class="scroll"><table><thead><tr><th>VGS (V)</th><th>ID (mA)</th></tr></thead><tbody id="curve-body"></tbody></table></div>
+<canvas id="curve-canvas" width="760" height="360" aria-label="กราฟ ID เทียบ VGS"></canvas>
+</div>
+
+<div id="bias-output" style="display:none">
+<h3>ผล Self-Bias Q-Point</h3>
+<table><tbody id="bias-body"></tbody></table>
+</div>
 </section>
 
 <section class="card">
-<h2>วิธีรันในเครื่อง</h2>
+<h2>ตัวอย่างผลที่รันล่วงหน้า ( Transfer Curve )</h2>
+<p>ด้านบนเป็นฟอร์มสำหรับค่าของคุณ ส่วนนี้คือกราฟตัวอย่างจาก <code>IDSS = 8 mA</code>, <code>VP = −4 V</code>, <code>steps = 11</code></p>
+<img src="outputs/transfer_curve.png" alt="กราฟตัวอย่าง ID (mA) เทียบ VGS (V) ของ JFET">
+</section>
+
+<section class="card">
+<h2>วิธีรันในเครื่อง (ถ้าต้องการ CLI)</h2>
 <pre><code>python -m pip install matplotlib
 python run_transfer.py --idss 8 --vp -4 --steps 11
 python run_self_bias.py --vdd 15 --rd 2 --rs 1 --idss 8 --vp -4
 python -m unittest discover -s tests -v</code></pre>
 <p>ถ้า Terminal ยังไม่เห็น <code>python</code> ให้ปิดแล้วเปิดใหม่ หรือใช้พาธตรง:</p>
 <pre><code>&amp; "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" run_transfer.py --idss 8 --vp -4</code></pre>
+<p>ทดสอบหน้าเว็บในเครื่องแบบ.local:</p>
+<pre><code>python -m http.server 8000</code></pre>
+<p>แล้วเปิด <code>http://localhost:8000/</code></p>
 </section>
 
 <section class="card">
-<h2>ตัวอย่าง Self-Bias Q-Point</h2>
+<h2>ตัวอย่าง Self-Bias Q-Point (รันล่วงหน้า)</h2>
 <table>
 <tr><th>กรณี</th><th>IDQ</th><th>VGSQ</th><th>VDSQ</th><th>Status</th></tr>
 <tr><td>J4 · VDD=15 V</td><td>2.0000 mA</td><td>−2.0000 V</td><td>9.0000 V</td><td>saturation (valid)</td></tr>
 <tr><td>J5 · VDD=6 V</td><td>2.0000 mA</td><td>−2.0000 V</td><td>0.0000 V</td><td>WARNING: model not applicable</td></tr>
 </table>
-<p>หน่วยที่ใช้: <code>ID</code> เป็น mA, <code>R</code> เป็น kΩ, แรงดันเป็น V → <code>mA × kΩ = V</code> โดยตรง ห้ามผสมกับ A/Ω</p>
+<p>หน่วย: <code>ID</code> เป็น mA, <code>R</code> เป็น kΩ, แรงดันเป็น V → <code>mA × kΩ = V</code> โดยตรง ห้ามผสมกับ A/Ω</p>
 </section>
 
 <section class="card">
@@ -76,11 +121,227 @@ python -m unittest discover -s tests -v</code></pre>
 <li>เฉพาะ n-channel ที่ <code>VP = VGS(off) &lt; 0</code></li>
 <li>Transfer ใช้ Shockley เฉพาะ <code>VP ≤ VGS ≤ 0</code>; <code>VGS ≤ VP</code> คือ cutoff; <code>VGS &gt; 0</code> ถูกปฏิเสธ</li>
 <li>Self-bias เลือกรากทางฟิสิกส์ <code>VP ≤ VGS ≤ 0</code> และต้องผ่าน <code>VDS ≥ VGS − VP</code> มิฉะนั้นแสดง Warning</li>
-<li>ไม่เพิ่มโมดูลนอกเหนือจาก 6 โมดูลใน <code>docs/design.md</code></li>
+<li>โค้ดที่เว็บเรียกใช้คือโมดูลเดิมใน <code>jfet_analyzer/</code> ไม่ได้เขียนสมการซ้ำ</li>
 </ul>
 </section>
 
 </main>
 <footer class="wrap">Deploy ด้วย GitHub Pages จาก branch <code>main</code> (root) · <code>https://noppadon007.github.io/jfet-analyzer/</code></footer>
+
+<script type="module">
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.mjs";
+
+const $ = (id) => document.getElementById(id);
+const status = $("engine-status");
+let pyodide = null;
+
+function num(id, label) {
+  const v = Number($(id).value);
+  if (!Number.isFinite(v)) throw new Error(`${label} ต้องเป็นตัวเลข`);
+  return v;
+}
+
+function fmtV(v) {
+  return (v >= 0 ? "+" : "") + v.toFixed(4);
+}
+
+function setMsg(id, text, isError) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "msg " + (isError ? "err" : "ok");
+}
+
+function renderCurve(points) {
+  const body = $("curve-body");
+  body.innerHTML = "";
+  const maxRows = 120;
+  const stride = Math.max(1, Math.ceil(points.length / maxRows));
+  for (let i = 0; i < points.length; i += stride) {
+    const [vgs, id] = points[i];
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${fmtV(vgs)}</td><td>${id.toFixed(4)}</td>`;
+    body.appendChild(tr);
+  }
+  if (points.length > maxRows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td colspan="2">แสดง ${Math.ceil(points.length / stride)} จาก ${points.length} จุด</td>`;
+    body.appendChild(tr);
+  }
+  $("curve-output").style.display = "block";
+  drawCurve(points);
+}
+
+function drawCurve(points) {
+  const canvas = $("curve-canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const pad = { l: 64, r: 20, t: 20, b: 50 };
+  ctx.clearRect(0, 0, W, H);
+
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  let xmin = Math.min(...xs), xmax = Math.max(...xs);
+  if (xmax === xmin) xmax = xmin + 1;
+  let ymax = Math.max(...ys, 1e-9) * 1.08;
+  if (ymax <= 0) ymax = 1;
+
+  const X = (v) => pad.l + ((v - xmin) / (xmax - xmin)) * (W - pad.l - pad.r);
+  const Y = (v) => H - pad.b - (v / ymax) * (H - pad.t - pad.b);
+
+  ctx.strokeStyle = "#cedde7";
+  ctx.fillStyle = "#486275";
+  ctx.font = "13px Tahoma, Arial";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const yv = (ymax * i) / 5;
+    const y = Y(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(yv.toFixed(2), 8, y + 4);
+    const xv = xmin + ((xmax - xmin) * i) / 5;
+    const x = X(xv);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.fillText(xv.toFixed(2), x - 16, H - pad.b + 18);
+  }
+
+  ctx.strokeStyle = "#17344b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach(([vgs, id], i) => i ? ctx.lineTo(X(vgs), Y(id)) : ctx.moveTo(X(vgs), Y(id)));
+  ctx.stroke();
+
+  ctx.fillStyle = "#17344b";
+  ctx.font = "bold 14px Tahoma, Arial";
+  ctx.fillText("VGS (V)", W / 2 - 28, H - 8);
+  ctx.save();
+  ctx.translate(16, H / 2 + 34);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("ID (mA)", 0, 0);
+  ctx.restore();
+}
+
+function renderBias(q) {
+  const rows = [
+    ["IDQ", `${q.idq.toFixed(4)} mA`],
+    ["VGSQ", `${fmtV(q.vgsq)} V   (ตรวจ −IDQ·RS = ${fmtV(-q.idq * num("in-rs", "RS"))} V)`],
+    ["VDSQ", `${fmtV(q.vdsq)} V`],
+    ["Status", q.status],
+    ...q.notices.map((n) => ["Notice", n]),
+  ];
+  const body = $("bias-body");
+  body.innerHTML = "";
+  for (const [k, v] of rows) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<th>${k}</th><td>${v}</td>`;
+    body.appendChild(tr);
+  }
+  $("bias-output").style.display = "block";
+}
+
+async function boot() {
+  try {
+    status.textContent = "กำลังโหลด Python engine (Pyodide)…";
+    pyodide = await loadPyodide();
+
+    const [tm, sb] = await Promise.all([
+      fetch("jfet_analyzer/transfer_model.py").then((r) => {
+        if (!r.ok) throw new Error("โหลด transfer_model.py ไม่สำเร็จ");
+        return r.text();
+      }),
+      fetch("jfet_analyzer/self_bias.py").then((r) => {
+        if (!r.ok) throw new Error("โหลด self_bias.py ไม่สำเร็จ");
+        return r.text();
+      }),
+    ]);
+    const sbFlat = sb.replace(
+      "from .transfer_model import saturation_current",
+      "from transfer_model import saturation_current"
+    );
+    pyodide.FS.writeFile("/transfer_model.py", tm);
+    pyodide.FS.writeFile("/self_bias.py", sbFlat);
+    pyodide.runPython("import sys; sys.path.insert(0, '/')");
+    pyodide.runPython(`
+import json
+from transfer_model import transfer_curve
+from self_bias import solve_self_bias
+
+def _curve(idss, vp, steps, start, stop):
+    steps = int(steps)
+    pts = transfer_curve(idss, vp, steps=steps, vgs_start=start, vgs_stop=stop)
+    return json.dumps([[p.vgs, p.id_ma] for p in pts])
+
+def _bias(vdd, rd, rs, idss, vp):
+    q = solve_self_bias(vdd, rd, rs, idss, vp)
+    return json.dumps({
+        "idq": q.idq_ma, "vgsq": q.vgsq_v, "vdsq": q.vdsq_v,
+        "status": q.status, "notices": list(q.notices),
+    })
+`);
+    $('btn-curve').disabled = false;
+    $('btn-bias').disabled = false;
+    status.textContent = "พร้อมคำนวณแล้ว ✓ (ใช้โมดูลเดิมจาก jfet_analyzer/)";
+    status.className = "msg ok";
+  } catch (e) {
+    status.textContent = "โหลดไม่สำเร็จ: " + e.message;
+    status.className = "msg err";
+  }
+}
+
+$('btn-curve').addEventListener('click', () => {
+  try {
+    const idss = num("in-idss", "IDSS");
+    const vp = num("in-vp", "VP");
+    const steps = Math.round(num("in-steps", "จำนวนจุด"));
+    const startRaw = $("in-vgs-start").value.trim();
+    const stopRaw = $("in-vgs-stop").value.trim();
+    const start = startRaw === "" ? vp : Number(startRaw);
+    const stop = stopRaw === "" ? 0 : Number(stopRaw);
+    if (!(idss > 0)) throw new Error("IDSS ต้อง > 0 mA");
+    if (!(vp < 0)) throw new Error("VP ต้อง < 0 V สำหรับ n-channel");
+    if (!(steps >= 2 && steps <= 501)) throw new Error("จำนวนจุดอยู่ระหว่าง 2–501");
+    if (!Number.isFinite(start) || !Number.isFinite(stop)) throw new Error("ช่วง VGS ต้องเป็นตัวเลข");
+    if (start > stop) throw new Error("VGS เริ่มต้องไม่มากกว่า VGS สิ้นสุด");
+    if (start > 0 || stop > 0) throw new Error("VGS > 0 อยู่นอกขอบเขต Lab นี้");
+
+    pyodide.globals.set("_idss", idss);
+    pyodide.globals.set("_vp", vp);
+    pyodide.globals.set("_steps", steps);
+    pyodide.globals.set("_start", start);
+    pyodide.globals.set("_stop", stop);
+    const points = JSON.parse(pyodide.runPython("_curve(_idss, _vp, _steps, _start, _stop)"));
+    renderCurve(points);
+    setMsg("curve-msg", `คำนวณสำเร็จ ${points.length} จุด`, false);
+  } catch (e) {
+    setMsg("curve-msg", "Error: " + e.message, true);
+  }
+});
+
+$('btn-bias').addEventListener('click', () => {
+  try {
+    const vdd = num("in-vdd", "VDD");
+    const rd = num("in-rd", "RD");
+    const rs = num("in-rs", "RS");
+    const idss = num("in-idss", "IDSS");
+    const vp = num("in-vp", "VP");
+    if (!(vdd > 0)) throw new Error("VDD ต้อง > 0 V");
+    if (!(rd >= 0)) throw new Error("RD ต้อง >= 0 kΩ");
+    if (!(rs > 0)) throw new Error("RS ต้อง > 0 kΩ");
+    if (!(idss > 0)) throw new Error("IDSS ต้อง > 0 mA");
+    if (!(vp < 0)) throw new Error("VP ต้อง < 0 V");
+
+    pyodide.globals.set("_vdd", vdd);
+    pyodide.globals.set("_rd", rd);
+    pyodide.globals.set("_rs", rs);
+    pyodide.globals.set("_idss2", idss);
+    pyodide.globals.set("_vp2", vp);
+    const q = JSON.parse(pyodide.runPython("_bias(_vdd, _rd, _rs, _idss2, _vp2)"));
+    renderBias(q);
+    setMsg("bias-msg", "คำนวณสำเร็จ", false);
+  } catch (e) {
+    setMsg("bias-msg", "Error: " + e.message, true);
+  }
+});
+
+boot();
+</script>
 </body>
 </html>

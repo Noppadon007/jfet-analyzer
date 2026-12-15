@@ -31,6 +31,8 @@
 | 9a | ทำหน้า GitHub Pages แบบสถิต (ไม่เพิ่มโมดูล Python) | `index.html`, `.nojekyll` | ทำแล้ว |
 | 9b | อัปเดต README ด้วยขั้นตอนเปิด Pages | `README.md` | ทำแล้ว |
 | 9c | เปิด Pages จาก `main` / root แล้วส่ง URL | `https://noppadon007.github.io/jfet-analyzer/` | รอ push สำเร็จ + ตั้งค่าใน Settings → Pages |
+| 9d | แก้ข้อ \"เว็บไม่มีช่องใส่ค่า\": เพิ่มฟอร์ม + Pyodide เรียกโมดูลเดิม + วาดกราฟ Canvas | `index.html` | ทำแล้ว |
+| 9e | ทดสอบหน้าเว็บผ่าน `python -m http.server 8765` | `index.html` | ทดสอบจริงใน browser: Pyodide โหลดสำเร็จ, ไม่มี console error, กดคำนวณได้ 11 จุด และ Q-point J4 ถูกต้อง |
 
 ## Step 5 — คำสั่งรัน
 

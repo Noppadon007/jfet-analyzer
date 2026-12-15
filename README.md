@@ -80,7 +80,7 @@ python -m unittest discover -s tests -v
 
 ## ขึ้นเว็บด้วย GitHub Pages
 
-ไฟล์ `index.html` ที่ root เป็นหน้าเว็บสำเร็จรูป (ไม่เพิ่มโมดูล Python) วิธีเปิดใช้งาน:
+ไฟล์ `index.html` ที่ root เป็นหน้าเว็บที่ **คำนวณจริงได้** (มีฟอร์มรับค่า + ตาราง + กราฟ Canvas + Q-point) โดยใช้ Pyodide รันโมดูลเดิมใน `jfet_analyzer/` ในเบราว์เซอร์ ไม่เพิ่มโมดูล Python และไม่ต้องมีเซิร์ฟเวอร์แอป วิธีเปิดใช้งาน:
 
 1. Push โค้ดขึ้น `main` ให้สำเร็จก่อน (ตอนนี้ค้างอยู่เพราะ credential ถูกยกเลิก — ดูด้านล่าง)
 2. ไปที่ repo → **Settings → Pages**
@@ -88,7 +88,17 @@ python -m unittest discover -s tests -v
 4. เลือก **Branch: `main`** และ **folder: `/ (root)`** → **Save**
 5. รอ 1–2 นาที แล้วเปิด `https://noppadon007.github.io/jfet-analyzer/`
 
-ไฟล์ `.nojekyll` มีอยู่แล้วเพื่อให้ Pages เสิร์ฟ `index.html` และ `outputs/transfer_curve.png` ตรง ๆ ไม่ต้องรอ Jekyll build
+ทดสอบในเครื่องก่อนได้ด้วย:
+
+```bash
+python -m http.server 8000
+```
+
+แล้วเปิด `http://localhost:8000/` — ต้องเปิดแบบ HTTP (หรือ GitHub Pages) เพราะหน้าเว็บใช้ `fetch()` โหลดไฟล์ `.py` ไม่ใช่เปิดไฟล์ `index.html` โดยตรง
+
+หน้าเว็บมีช่องกรอก `IDSS, VP, จำนวนจุด, ช่วง VGS, VDD, RD, RS` แล้วกดปุ่มคำนวณได้เลย ผลที่ได้มาจาก `transfer_curve()` และ `solve_self_bias()` ตัวเดียวกับ CLI
+
+ไฟล์ `.nojekyll` มีอยู่แล้วเพื่อให้ Pages เสิร์ฟ `index.html`, `outputs/transfer_curve.png` และ `.py` ตรง ๆ ไม่ต้องรอ Jekyll build
 
 ถ้า `git push` ขึ้นว่า `credential helper 'manager' told us to quit` แสดงว่าหน้า login ถูกปิด/ยกเลิก ให้รันใหม่แล้วกด **Sign in with your browser** แล้วอนุญาตให้ Git จัดการ credential:
 
