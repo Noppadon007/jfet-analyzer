@@ -25,6 +25,12 @@
 | 6b | เพิ่ม CLI แสดง `IDQ / VGSQ / VDSQ / Status` | `run_self_bias.py` | ทำแล้ว + รันจริงแล้ว |
 | 6c | ทดสอบ J4/J5 และช่วงรากทางฟิสิกส์ | `tests/test_self_bias.py` | รันผ่าน 3/3 (รวม 10/10) |
 | 7 | เขียน `docs/validation.md` อย่างน้อย 4 cases ตาม Lab Step 7 | `docs/validation.md` | ทำแล้ว 7/7 PASS; unit test 11/11 |
+| 8a | เขียน README + .gitignore | `README.md`, `.gitignore` | ทำแล้ว |
+| 8b | Commit บน branch `main` | — | ทำแล้ว SHA `7b22d2185ba0135075903ecdb0dabc7248bb08ba` |
+| 8c | Push ไป `origin` แล้วส่ง URL + SHA | `https://github.com/Noppadon007/jfet-analyzer.git` | **ยังไม่สำเร็จ** — user ยกเลิก credential request (`credential helper 'manager' told us to quit`) ต้อง login ใหม่แล้วรัน push อีกครั้ง |
+| 9a | ทำหน้า GitHub Pages แบบสถิต (ไม่เพิ่มโมดูล Python) | `index.html`, `.nojekyll` | ทำแล้ว |
+| 9b | อัปเดต README ด้วยขั้นตอนเปิด Pages | `README.md` | ทำแล้ว |
+| 9c | เปิด Pages จาก `main` / root แล้วส่ง URL | `https://noppadon007.github.io/jfet-analyzer/` | รอ push สำเร็จ + ตั้งค่าใน Settings → Pages |
 
 ## Step 5 — คำสั่งรัน
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JFET Curve Analyzer — Lab 5</title>
+<style>
+:root{--navy:#103658;--teal:#07766e;--ink:#17344b;--muted:#486275;--line:#cedde7;--tint:#eaf6f2;--paper:#f3f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Sans Thai",Tahoma,Arial,sans-serif}
+.hero{background:var(--navy);color:#fff;padding:34px 20px;border-bottom:5px solid #27ac9c}
+.hero .wrap{max-width:920px;margin:auto}.hero h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.8rem)}
+.hero p{margin:6px 0;color:#d3efec}.wrap{max-width:920px;margin:auto;padding:22px 20px}
+h2{margin-top:0;color:var(--teal);font-size:1.3rem}a{color:var(--teal)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:16px 0}
+pre{background:#0e2a40;color:#e8f5f8;padding:14px;border-radius:8px;overflow:auto;line-height:1.5}
+code{font-family:Consolas,"Courier New",monospace}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}th{background:var(--tint)}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.badge{display:inline-block;background:var(--tint);color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+ul{padding-left:22px}footer{color:var(--muted);font-size:.9rem;padding:0 20px 30px}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<h1>JFET Curve Analyzer</h1>
+<p>Lab 05 · N-channel JFET · Transfer Characteristic + DC Self-Bias · Python 3.12</p>
+<p>โปรเจกต์ที่คำนวณ <code>ID = IDSS(1 − VGS/VP)²</code> และหา Q-point จาก <code>VGS = −ID·RS</code> พร้อมตรวจเงื่อนไข <code>VDS ≥ VGS − VP</code></p>
+<p><span class="badge">Unit test 11/11 PASS</span> <span class="badge">Validation 7/7 PASS</span></p>
+<p><a href="https://github.com/Noppadon007/jfet-analyzer" style="color:#aee2dd">ดู Source บน GitHub →</a></p>
+</div>
+</header>
+
+<main class="wrap">
+
+<section class="card">
+<h2>ผลลัพธ์: Transfer Curve</h2>
+<p>รันด้วย <code>IDSS = 8 mA</code>, <code>VP = −4 V</code>, <code>steps = 11</code> — แกนมีหน่วย <strong>mA</strong> และ <strong>V</strong> ครบ</p>
+<img src="outputs/transfer_curve.png" alt="กราฟ ID (mA) เทียบ VGS (V) ของ JFET">
+</section>
+
+<section class="card">
+<h2>วิธีรันในเครื่อง</h2>
+<pre><code>python -m pip install matplotlib
+python run_transfer.py --idss 8 --vp -4 --steps 11
+python run_self_bias.py --vdd 15 --rd 2 --rs 1 --idss 8 --vp -4
+python -m unittest discover -s tests -v</code></pre>
+<p>ถ้า Terminal ยังไม่เห็น <code>python</code> ให้ปิดแล้วเปิดใหม่ หรือใช้พาธตรง:</p>
+<pre><code>&amp; "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" run_transfer.py --idss 8 --vp -4</code></pre>
+</section>
+
+<section class="card">
+<h2>ตัวอย่าง Self-Bias Q-Point</h2>
+<table>
+<tr><th>กรณี</th><th>IDQ</th><th>VGSQ</th><th>VDSQ</th><th>Status</th></tr>
+<tr><td>J4 · VDD=15 V</td><td>2.0000 mA</td><td>−2.0000 V</td><td>9.0000 V</td><td>saturation (valid)</td></tr>
+<tr><td>J5 · VDD=6 V</td><td>2.0000 mA</td><td>−2.0000 V</td><td>0.0000 V</td><td>WARNING: model not applicable</td></tr>
+</table>
+<p>หน่วยที่ใช้: <code>ID</code> เป็น mA, <code>R</code> เป็น kΩ, แรงดันเป็น V → <code>mA × kΩ = V</code> โดยตรง ห้ามผสมกับ A/Ω</p>
+</section>
+
+<section class="card">
+<h2>เอกสารในโปรเจกต์</h2>
+<ul>
+<li><a href="https://github.com/Noppadon007/jfet-analyzer/blob/main/README.md">README.md — ติดตั้ง / รัน / ข้อจำกัด</a></li>
+<li><a href="https://github.com/Noppadon007/jfet-analyzer/blob/main/docs/design.md">docs/design.md — สถาปัตยกรรม 6 โมดูล</a></li>
+<li><a href="https://github.com/Noppadon007/jfet-analyzer/blob/main/docs/validation.md">docs/validation.md — ตรวจผล 7 cases พร้อมคำนวณมือ</a></li>
+<li><a href="https://github.com/Noppadon007/jfet-analyzer/blob/main/docs/writing-plan.md">docs/writing-plan.md — แผนงานและสถานะ</a></li>
+<li><a href="https://github.com/Noppadon007/jfet-analyzer/blob/main/docs/ideas.md">docs/ideas.md — แนวคิดและ AI Review v2</a></li>
+</ul>
+</section>
+
+<section class="card">
+<h2>ขอบเขตของแบบจำลอง</h2>
+<ul>
+<li>เฉพาะ n-channel ที่ <code>VP = VGS(off) &lt; 0</code></li>
+<li>Transfer ใช้ Shockley เฉพาะ <code>VP ≤ VGS ≤ 0</code>; <code>VGS ≤ VP</code> คือ cutoff; <code>VGS &gt; 0</code> ถูกปฏิเสธ</li>
+<li>Self-bias เลือกรากทางฟิสิกส์ <code>VP ≤ VGS ≤ 0</code> และต้องผ่าน <code>VDS ≥ VGS − VP</code> มิฉะนั้นแสดง Warning</li>
+<li>ไม่เพิ่มโมดูลนอกเหนือจาก 6 โมดูลใน <code>docs/design.md</code></li>
+</ul>
+</section>
+
+</main>
+<footer class="wrap">Deploy ด้วย GitHub Pages จาก branch <code>main</code> (root) · <code>https://noppadon007.github.io/jfet-analyzer/</code></footer>
+</body>
+</html>

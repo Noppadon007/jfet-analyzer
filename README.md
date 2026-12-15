@@ -78,6 +78,25 @@ python -m unittest discover -s tests -v
 - `tests/` — unit test
 - `outputs/transfer_curve.png` — กราฟที่รันจริง
 
+## ขึ้นเว็บด้วย GitHub Pages
+
+ไฟล์ `index.html` ที่ root เป็นหน้าเว็บสำเร็จรูป (ไม่เพิ่มโมดูล Python) วิธีเปิดใช้งาน:
+
+1. Push โค้ดขึ้น `main` ให้สำเร็จก่อน (ตอนนี้ค้างอยู่เพราะ credential ถูกยกเลิก — ดูด้านล่าง)
+2. ไปที่ repo → **Settings → Pages**
+3. **Build and deployment → Deploy from a branch**
+4. เลือก **Branch: `main`** และ **folder: `/ (root)`** → **Save**
+5. รอ 1–2 นาที แล้วเปิด `https://noppadon007.github.io/jfet-analyzer/`
+
+ไฟล์ `.nojekyll` มีอยู่แล้วเพื่อให้ Pages เสิร์ฟ `index.html` และ `outputs/transfer_curve.png` ตรง ๆ ไม่ต้องรอ Jekyll build
+
+ถ้า `git push` ขึ้นว่า `credential helper 'manager' told us to quit` แสดงว่าหน้า login ถูกปิด/ยกเลิก ให้รันใหม่แล้วกด **Sign in with your browser** แล้วอนุญาตให้ Git จัดการ credential:
+
+```powershell
+$g = Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe'
+& $g push -u origin main
+```
+
 ## ข้อจำกัดของแบบจำลอง
 
 - ใช้ได้เฉพาะ n-channel ที่ `VP = VGS(off) < 0`
