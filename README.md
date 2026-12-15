@@ -2,6 +2,14 @@
 
 Lab 5 · N-channel JFET Transfer Characteristic + DC Self-Bias · Python 3.12
 
+## 🔗 ลิงก์สำหรับส่งงาน
+
+- **เว็บที่เปิดได้เลย (GitHub Pages):** <https://noppadon007.github.io/jfet-analyzer/>
+- **Repo ต้นทาง:** <https://github.com/Noppadon007/jfet-analyzer>
+- **Branch:** `main`
+- **ไฟล์หน้าเว็บ:** [`index.html`](index.html) (อยู่ที่ root ของ repo)
+- **รายละเอียดการส่ง:** [`SUBMISSION.md`](SUBMISSION.md)
+
 ## ติดตั้ง
 
 ```bash
@@ -9,7 +17,7 @@ python --version
 python -m pip install matplotlib
 ```
 
-ถ้า `python` ไม่ถูกKnown ให้ปิด Terminal แล้วเปิดใหม่ หรือใช้พาธตรง:
+ถ้า Terminal ขึ้นว่าไม่พบ `python` ให้ปิดแล้วเปิดใหม่ หรือใช้พาธตรง:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" --version
@@ -68,6 +76,8 @@ python -m unittest discover -s tests -v
 
 ## ไฟล์ในโปรเจกต์
 
+- `SUBMISSION.md` — สรุปลิงก์/_commit สำหรับส่งงาน
+- `index.html` — หน้าเว็บ GitHub Pages (ฟอร์ม + Pyodide)
 - `docs/ideas.md` — แนวคิดก่อน AI + AI Review
 - `docs/design.md` — Requirements, Input/Output, Architecture Diagram
 - `docs/writing-plan.md` — แผนแบ่งงานสั้น ๆ
