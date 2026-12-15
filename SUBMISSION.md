@@ -7,7 +7,8 @@
 | **เว็บที่เปิดได้เลย (GitHub Pages)** | <https://noppadon007.github.io/jfet-analyzer/> |
 | **Repo ต้นทาง (PUBLIC)** | <https://github.com/Noppadon007/jfet-analyzer> |
 | **Branch ที่ใช้** | `main` |
-| **Commit ล่าสุด** | `8f5b23dda4105f45f2c117164972e8f14f9154eb` |
+| **Commit ที่เปิด Pages สำเร็จ** | `8f5b23dda4105f45f2c117164972e8f14f9154eb` |
+| **ดู commit ล่าสุด** | <https://github.com/Noppadon007/jfet-analyzer/commits/main> |
 
 ## เว็บอยู่ใน Git ตรงไหน
 
